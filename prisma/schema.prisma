@@ -1,0 +1,36 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                   String        @id @default(cuid())
+  name                 String?
+  email                String        @unique
+  password             String
+  balance              Float         @default(0.0)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  sentTransactions     Transaction[] @relation("Sender")
+  receivedTransactions Transaction[] @relation("Receiver")
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  amount      Float
+  type        String   // "DEPOSIT", "WITHDRAWAL", "TRANSFER"
+  senderId    String?
+  receiverId  String?
+  status      String   @default("COMPLETED")
+  createdAt   DateTime @default(now())
+  
+  sender      User?    @relation("Sender", fields: [senderId], references: [id])
+  receiver    User?    @relation("Receiver", fields: [receiverId], references: [id])
+}
